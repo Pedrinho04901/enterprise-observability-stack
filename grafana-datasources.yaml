@@ -1,0 +1,26 @@
+apiVersion: 1
+datasources:
+  - name: Prometheus
+    type: prometheus
+    uid: enterprise_prometheus
+    url: http://prometheus:9090
+    jsonData:
+      httpMethod: POST
+  - name: Loki
+    type: loki
+    uid: enterprise_loki
+    url: http://loki:3100
+    jsonData:
+      derivedFields:
+        - datasourceUid: enterprise_tempo
+          matcherRegex: "trace_id=(\\w+)"
+          name: TraceID
+          url: '$${__value.raw}'
+  - name: Tempo
+    type: tempo
+    uid: enterprise_tempo
+    url: http://tempo:3200
+    jsonData:
+      tracesToLogs:
+        datasourceUid: 'enterprise_loki'
+        tags: ['service.name']
